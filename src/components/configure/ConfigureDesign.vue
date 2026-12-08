@@ -68,6 +68,12 @@
         <input v-model="testPattern" type="text" class="uk-input uk-form-small" />
       </div>
     </div>
+    <div class="configure-design-item">
+      <div class="configure-design-text-long">Frame Decimal Digits:</div>
+      <div class="configure-options">
+        <input v-model.number="frameDecimalDigits" type="number" min="0" max="10" step="1" class="uk-input uk-form-small" />
+      </div>
+    </div>
   </div>
 </template>
 
@@ -81,6 +87,7 @@ export default defineComponent({
       simultaneousThreshold: 0,
       pageBlockNum: 8,
       testPattern: "",
+      frameDecimalDigits: 0,
     };
   },
   computed: {
@@ -138,10 +145,14 @@ export default defineComponent({
     testPattern(newValue) {
       localStorage.setItem("testPattern", JSON.stringify(newValue));
     },
+    frameDecimalDigits(newValue) {
+      localStorage.setItem("frameDecimalDigits", JSON.stringify(newValue));
+    },
   },
   mounted() {
     this.simultaneousThreshold = JSON.parse(localStorage.getItem("simultaneousThreshold") ?? "30");
     this.testPattern = JSON.parse(localStorage.getItem("testPattern") ?? "1");
+    this.frameDecimalDigits = JSON.parse(localStorage.getItem("frameDecimalDigits") ?? "0");
   },
 });
 </script>

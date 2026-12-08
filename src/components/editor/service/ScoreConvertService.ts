@@ -28,7 +28,12 @@ export class ScoreConvertService {
     this.defaultPageScore = new DefaultPageScore(this.keyNum);
   }
 
-  toFrameData(scoreData: ScoreData): FrameData[] {
+  private roundFrame(frame: number, decimalDigits: number): number {
+    if (decimalDigits <= 0) return Math.round(frame);
+    return Number(frame.toFixed(decimalDigits));
+  }
+
+  toFrameData(scoreData: ScoreData, frameDecimalDigits = 0): FrameData[] {
     const initialPageScore = new DefaultPageScore(this.keyNum);
     const blankFrame = scoreData.blankFrame;
     const timings = scoreData.timings.sort((a, b) => a.label - b.label);
@@ -44,7 +49,8 @@ export class ScoreConvertService {
       else {
         if (timings[labelCounter] && pageNum === timings[labelCounter].label) labelCounter++;
         const timing = timings[labelCounter - 1];
-        const calculateFrame = (position: number) => Math.round(positionToFrame(timing, pageNum, position, blankFrame));
+        const calculateFrame = (position: number) =>
+          this.roundFrame(positionToFrame(timing, pageNum, position, blankFrame), frameDecimalDigits);
 
         const pageNoteFrames = pageScore.notes.map((notesArr) => notesArr.sort((a, b) => a - b).map(calculateFrame));
         const freezeNoteFrames = pageScore.freezes.map((freezesArr) => freezesArr.sort((a, b) => a - b).map(calculateFrame));
@@ -108,7 +114,8 @@ export class ScoreConvertService {
   }
 
   convert(scoreData: ScoreData): string {
-    const frameScores = this.toFrameData(scoreData);
+    const frameDecimalDigits = Math.max(0, Math.floor(Number(localStorage.getItem("frameDecimalDigits") ?? "0") || 0));
+    const frameScores = this.toFrameData(scoreData, frameDecimalDigits);
     const data = this.framesToOutputData(frameScores);
     const prefix = scoreData.scorePrefix || "";
     const postfix = scoreData.scoreNumber !== 1 && scoreData.scoreNumber ? scoreData.scoreNumber.toString() : "";
